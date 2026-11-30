@@ -165,7 +165,8 @@ function apply_stock_movement(
     }
 
     try {
-        $stmt = $pdo->prepare('SELECT id, quantity, unit FROM products WHERE id = ? FOR UPDATE');
+        $lock = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql' ? ' FOR UPDATE' : '';
+        $stmt = $pdo->prepare('SELECT id, quantity, unit FROM products WHERE id = ?' . $lock);
         $stmt->execute([$productId]);
         $product = $stmt->fetch();
         if (!$product) {
